@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "django>=6.1.2",
+    "selenium>=4.25,<5",
 ]
 
 [project.scripts]
