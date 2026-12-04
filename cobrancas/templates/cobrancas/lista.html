@@ -1,0 +1,42 @@
+{% extends "cobrancas/base.html" %}
+
+{% block title %}Cobranças{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="toolbar">
+        <div>
+            <h1>Cobranças</h1>
+            <p class="muted">Consulte os cadastros e acompanhe suas parcelas.</p>
+        </div>
+        <a class="button button-primary" href="{% url 'cobrancas:cadastrar' %}">Nova cobrança</a>
+    </div>
+
+    <form class="search" method="get" role="search">
+        <label for="busca" class="muted">Buscar</label>
+        <input id="busca" name="q" type="search" value="{{ termo }}" placeholder="Nome da cobrança ou cooperado">
+        <button class="button button-secondary" type="submit">Pesquisar</button>
+    </form>
+
+    <div id="lista-cobrancas">
+        {% if cobrancas %}
+            <table>
+                <thead><tr><th>Cobrança</th><th>Cooperado</th><th>Recorrência</th><th>Valor</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for cobranca in cobrancas %}
+                        <tr>
+                            <td><a href="{% url 'cobrancas:detalhe' cobranca.id %}">{{ cobranca.nome }}</a></td>
+                            <td>{{ cobranca.cooperado }}</td>
+                            <td>{{ cobranca.recorrencia|title }}</td>
+                            <td>R$ {{ cobranca.valor_formatado }}</td>
+                            <td><span class="status">{{ cobranca.status }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p role="status">{% if termo %}Nenhuma cobrança corresponde à busca.{% else %}Nenhuma cobrança cadastrada.{% endif %}</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
