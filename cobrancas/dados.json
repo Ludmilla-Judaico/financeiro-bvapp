@@ -1,0 +1,8 @@
+{
+  "proximo_id": 1,
+  "cooperados": [
+    {"id": 1, "nome": "Cooperado ativo", "ativo": true},
+    {"id": 2, "nome": "Cooperado inativo", "ativo": false}
+  ],
+  "cobrancas": []
+}

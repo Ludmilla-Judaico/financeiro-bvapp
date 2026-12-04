@@ -1,0 +1,65 @@
+{% extends "cobrancas/base.html" %}
+
+{% block title %}Cadastro de cobranças{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Cadastro de cobranças</h1>
+
+    {% if salvo %}
+        <div class="alert alert-success" role="status">Cobrança cadastrada com sucesso.</div>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post" id="form-cobranca" novalidate>
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="field {% if field.name == 'descricao' %}field-wide{% endif %}" data-field="{{ field.name }}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<ul class="errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <p class="muted" id="ajuda-recorrencia">Nas cobranças parceladas, o valor informado é dividido entre as parcelas.</p>
+        <div class="actions">
+            <button class="button button-primary" type="submit">Salvar</button>
+            <button class="button button-secondary" type="submit" formmethod="get" formaction="{% url 'cobrancas:listar' %}">Cancelar</button>
+        </div>
+    </form>
+</section>
+
+<script>
+    (() => {
+        const recorrencia = document.getElementById("id_recorrencia");
+        const campoQuantidade = document.getElementById("id_numero_parcelas");
+        const campoIntervalo = document.getElementById("id_intervalo");
+        const blocoQuantidade = campoQuantidade.closest("[data-field]");
+        const ajuda = document.getElementById("ajuda-recorrencia");
+
+        function atualizarCampos() {
+            const unica = recorrencia.value === "unica";
+            const recorrente = recorrencia.value === "recorrente";
+            blocoQuantidade.hidden = recorrente;
+            campoQuantidade.readOnly = unica || recorrente;
+            campoIntervalo.readOnly = unica;
+            if (unica) {
+                campoQuantidade.value = "1";
+                campoIntervalo.value = "0";
+            } else if (recorrente) {
+                campoQuantidade.value = "1";
+                ajuda.textContent = "O valor informado corresponde a cada ciclo; as próximas parcelas serão geradas pela rotina automática.";
+            } else {
+                ajuda.textContent = "Nas cobranças parceladas, o valor informado é dividido entre as parcelas.";
+            }
+        }
+
+        recorrencia.addEventListener("change", atualizarCampos);
+        atualizarCampos();
+    })();
+</script>
+{% endblock %}

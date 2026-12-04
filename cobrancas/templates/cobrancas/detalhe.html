@@ -1,0 +1,39 @@
+{% extends "cobrancas/base.html" %}
+
+{% block title %}{{ cobranca.nome }}{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="toolbar">
+        <div>
+            <p><a href="{% url 'cobrancas:listar' %}">← Voltar às cobranças</a></p>
+            <h1>{{ cobranca.nome }}</h1>
+            <p class="muted">{{ cobranca.cooperado }} · {{ cobranca.recorrencia|title }} · R$ {{ cobranca.valor_formatado }}</p>
+        </div>
+        <span class="status">{{ cobranca.status }}</span>
+    </div>
+
+    {% if cobranca.descricao %}<p>{{ cobranca.descricao }}</p>{% endif %}
+
+    <h2>Parcelas</h2>
+    <table id="tabela-parcelas">
+        <thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor original</th><th>Valor atualizado</th><th>Status</th></tr></thead>
+        <tbody>
+            {% for parcela in cobranca.parcelas %}
+                <tr>
+                    <td>{{ parcela.numero }}</td>
+                    <td>{{ parcela.vencimento_formatado }}</td>
+                    <td>R$ {{ parcela.valor_original_formatado }}</td>
+                    <td>R$ {{ parcela.valor_atualizado_formatado }}</td>
+                    <td>{{ parcela.status }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Comprovantes</h2>
+    <p class="muted">Nenhum comprovante anexado.</p>
+    <h2>Histórico de alterações</h2>
+    <p class="muted">Cadastro criado em {{ cobranca.data_lancamento_formatada }}.</p>
+</section>
+{% endblock %}
